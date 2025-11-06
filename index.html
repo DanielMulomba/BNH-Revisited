@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Daniel Mulomba">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Bear Ninja Hunter Revisited</title>
+
+<style>
+  body {
+    background-color: #f5f0e1;
+    font-family: Arial, sans-serif;
+    color: #000000;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+  }
+
+  header {
+    text-align: center;
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    font-size: 2em;
+    margin-bottom: 5px;
+  }
+
+  main {
+    margin: 0 auto;
+    max-width: 800px;
+  }
+
+  .content-wrapper {
+    text-align: center;
+  }
+
+  .rules-container {
+    display: inline-block;
+    margin: 15px 0 25px;
+  }
+
+  #game-rules {
+    text-align: left;
+    list-style-type: disc;
+    padding-left: 20px;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .balanced-hr {
+    border: 0;
+    height: 1px;
+    background-color: #000;
+    margin: 20px auto;
+    width: 300px;
+  }
+
+  #choice-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 auto;
+  }
+
+  #choice-buttons button {
+    padding: 5px 15px;
+    font-size: 1em;
+    cursor: pointer;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  #result-display {
+    margin-top: 30px;
+  }
+
+  #results-box {
+    display: inline-block;
+    text-align: left;
+    padding: 15px 40px;
+    border: 1px solid #000;
+    background-color: #f7f7e9;
+    margin-bottom: 20px;
+  }
+
+  #results-box p {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin: 5px 0;
+  }
+
+  #win-counter-display {
+    text-align: center;
+    margin: 20px 0 30px;
+    line-height: 1.5;
+  }
+
+  #win-counter-display p {
+    font-size: 1.1em;
+    margin: 0;
+  }
+
+  #play-again-button {
+    padding: 5px 20px;
+    font-size: 1em;
+    cursor: pointer;
+  }
+
+  footer {
+    margin-top: 40px;
+    border-top: 1px solid #ccc;
+    text-align: center;
+    padding: 10px;
+    font-size: 0.9em;
+    color: #804000;
+  }
+</style>
+</head>
+
+<body>
+  <header>
+    <h2>Bear, Ninja, Hunter</h2>
+  </header>
+
+  <main>
+    <div class="content-wrapper">
+      <div id="game-section"></div>
+      <p>Play against the computer!</p>
+
+      <div class="rules-container">
+        <ul id="game-rules">
+          <li>The Bear beats the Hunter.</li>
+          <li>The Hunter beats the Ninja.</li>
+          <li>And the Ninja beats the Bear.</li>
+        </ul>
+      </div>
+
+      <p>Click a button below to select your choice.</p>
+
+      <hr class="balanced-hr">
+
+      <div id="choice-buttons">
+        <button onclick="startGame('Bear')">Bear</button>
+        <button onclick="startGame('Ninja')">Ninja</button>
+        <button onclick="startGame('Hunter')">Hunter</button>
+      </div>
+
+      <div id="result-display" class="hidden">
+        <div id="results-box">
+          <p id="player-choice-display"></p>
+          <p id="computer-choice-display"></p>
+          <p id="winner-state"></p>
+        </div>
+
+        <hr class="balanced-hr">
+
+        <div id="win-counter-display">
+          <p>Your Wins: <span id="player-wins">0</span></p>
+          <p>Computer Wins: <span id="computer-wins">0</span></p>
+        </div>
+
+        <button id="play-again-button" onclick="resetGameView()">Play Again?</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>This game was created as an academic activity only.</p>
+  </footer>
+
+<script>
+  // 1. Initialisation
+  let playerWins = 0;
+  let computerWins = 0;
+  const choices = ["Bear", "Ninja", "Hunter"];
+
+  // 2. DOM
+  const resultDisplayEl = document.getElementById("result-display");
+  const choiceButtonsEl = document.getElementById("choice-buttons");
+  const playerChoiceDisplayEl = document.getElementById("player-choice-display");
+  const computerChoiceDisplayEl = document.getElementById("computer-choice-display");
+  const winnerStateEl = document.getElementById("winner-state");
+  const playerWinsEl = document.getElementById("player-wins");
+  const computerWinsEl = document.getElementById("computer-wins");
+
+  // 3. Fonctions d'affichage
+  function updateScoreBoard() {
+    playerWinsEl.innerText = playerWins;
+    computerWinsEl.innerText = computerWins;
+  }
+
+  function showResultView() {
+    choiceButtonsEl.style.visibility = 'hidden';
+    resultDisplayEl.classList.remove('hidden');
+  }
+
+  function resetGameView() {
+    choiceButtonsEl.style.visibility = 'visible';
+    resultDisplayEl.classList.add('hidden');
+  }
+
+  // 4. Logique du jeu
+  function getComputerChoice() {
+    const randomIndex = Math.floor(Math.random() * choices.length);
+    return choices[randomIndex];
+  }
+
+  function normalizeChoice(choice) {
+    if (!choice) return "";
+    const lower = choice.trim().toLowerCase();
+    if (lower === "bear") return "Bear";
+    if (lower === "ninja") return "Ninja";
+    if (lower === "hunter") return "Hunter";
+    return "";
+  }
+
+  function determineWinner(userChoice, computerChoice) {
+    if (userChoice === computerChoice) return "It's a Tie!";
+
+    if (
+      (userChoice === "Bear" && computerChoice === "Hunter") ||
+      (userChoice === "Hunter" && computerChoice === "Ninja") ||
+      (userChoice === "Ninja" && computerChoice === "Bear")
+    ) {
+      playerWins++;
+      return "You win!";
+    } else {
+      computerWins++;
+      return "The computer wins!";
+    }
+  }
+
+  function startGame(choiceInput) {
+    const userChoice = normalizeChoice(choiceInput);
+    if (!userChoice) {
+      alert("Invalid choice!");
+      return;
+    }
+
+    const computerChoice = getComputerChoice();
+    const winnerMessage = determineWinner(userChoice, computerChoice);
+
+    playerChoiceDisplayEl.innerHTML = `You chose ${userChoice}.`;
+    computerChoiceDisplayEl.innerHTML = `The computer chose ${computerChoice}.`;
+    winnerStateEl.innerHTML = winnerMessage;
+
+    updateScoreBoard();
+    showResultView();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    updateScoreBoard();
+    resetGameView();
+  });
+</script>
+</body>
+</html>
